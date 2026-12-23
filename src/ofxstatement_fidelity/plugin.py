@@ -28,10 +28,13 @@ class FidelityCSVParser(AbstractStatementParser):
     mappings = [
         (re.compile(r"^REINVESTMENT "), "BUYSTOCK", "BUY"),
         (re.compile(r"^DIVIDEND RECEIVED "), "INCOME", "DIV"),
+        (re.compile(r"^SHORT-TERM CAP GAIN "), "INCOME", "CGSHORT"),
+        (re.compile(r"^LONG-TERM CAP GAIN "), "INCOME", "CGLONG"),
         (re.compile(r"^YOU BOUGHT "), "BUYSTOCK", "BUY"),
         (re.compile(r"^YOU SOLD "), "SELLSTOCK", "SELL"),
         (re.compile(r"^DIRECT DEBIT "), "INVBANKTRAN", "DEBIT"),
         (re.compile(r"^Electronic Funds Transfer Paid "), "INVBANKTRAN", "DEBIT"),
+        (re.compile(r"^Electronic Funds Transfer Received "), "INVBANKTRAN", "CREDIT"),
         (re.compile(r"^TRANSFERRED FROM "), "INVBANKTRAN", "CREDIT"),
         (re.compile(r"^TRANSFERRED TO "), "INVBANKTRAN", "DEBIT"),
         (re.compile(r"^DIRECT DEPOSIT "), "INVBANKTRAN", "CREDIT"),
@@ -134,7 +137,11 @@ class FidelityCSVParser(AbstractStatementParser):
 
         elif (
             invest_stmt_line.trntype == "INCOME"
-            and invest_stmt_line.trntype_detailed == "DIV"
+            and (
+                invest_stmt_line.trntype_detailed == "DIV"
+                or invest_stmt_line.trntype_detailed == "CGLONG"
+                or invest_stmt_line.trntype_detailed == "CGSHORT"
+            )
         ):
             invest_stmt_line.security_id = line[2]
 
